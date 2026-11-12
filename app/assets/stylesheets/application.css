@@ -376,3 +376,43 @@ h1 {
   color: #86efac;
   background: rgba(34, 197, 94, 0.15);
 }
+
+/* Task sorting */
+.task-sort-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+  color: #a1a1aa;
+  font-size: 13px;
+}
+
+.task-sort-select {
+  background: #141824;
+  color: #f3f4f6;
+  border: 1px solid #30364a;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+}
+
+.task-sort-select:focus {
+  border-color: #8b5cf6;
+}
+
+.task-sort-select option {
+  background: #141824;
+  color: #f3f4f6;
+}
+
+@media (max-width: 600px) {
+  .task-sort-form {
+    flex-wrap: wrap;
+  }
+
+  .task-sort-select {
+    max-width: 100%;
+  }
+}

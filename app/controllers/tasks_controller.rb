@@ -2,35 +2,52 @@ class TasksController < ApplicationController
   before_action :set_task, only: %i[ show edit update destroy ]
 
   # GET /tasks or /tasks.json
-  def index
-    @all_tasks = Task.order(created_at: :desc)
 
-    @total_tasks = @all_tasks.count
-    @completed_tasks = @all_tasks.where(completed: true).count
-    @pending_tasks = @all_tasks.where(completed: [false, nil]).count
+def index
+  @all_tasks = Task.order(created_at: :desc)
 
-    @progress = if @total_tasks.positive?
-      (@completed_tasks.to_f / @total_tasks * 100).round
-    else
-      0
-    end
+  @total_tasks = @all_tasks.count
+  @completed_tasks = @all_tasks.where(completed: true).count
+  @pending_tasks = @all_tasks.where(completed: [false, nil]).count
 
-    @filter = params[:filter].presence || "all"
-
-    @tasks = case @filter
-    when "completed"
-      @all_tasks.where(completed: true)
-    when "in_progress"
-      @all_tasks.where(completed: [false, nil])
-    else
-      @all_tasks
-    end
-
-    if params[:q].present?
-      query = "%#{ActiveRecord::Base.sanitize_sql_like(params[:q].strip)}%"
-      @tasks = @tasks.where("title LIKE :query OR description LIKE :query", query: query)
-    end
+  @progress = if @total_tasks.positive?
+    (@completed_tasks.to_f / @total_tasks * 100).round
+  else
+    0
   end
+
+  @filter = params[:filter].presence || "all"
+
+  @tasks = case @filter
+  when "completed"
+    @all_tasks.where(completed: true)
+  when "in_progress"
+    @all_tasks.where(completed: [false, nil])
+  else
+    @all_tasks
+  end
+
+  if params[:q].present?
+    query = "%#{ActiveRecord::Base.sanitize_sql_like(params[:q].strip)}%"
+    @tasks = @tasks.where("title LIKE :query OR description LIKE :query", query: query)
+  end
+
+  allowed_sorts = %w[newest oldest priority title]
+  @sort = allowed_sorts.include?(params[:sort]) ? params[:sort] : "newest"
+
+  @tasks = case @sort
+  when "oldest"
+    @tasks.order(created_at: :asc)
+  when "priority"
+    @tasks.order(Arel.sql("CASE priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END ASC"), created_at: :desc)
+  when "title"
+    @tasks.order(title: :asc)
+  else
+    @tasks.order(created_at: :desc)
+  end
+end
+
+
 
   # GET /tasks/1 or /tasks/1.json
   def show
@@ -83,14 +100,13 @@ class TasksController < ApplicationController
     end
   end
 
-  private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_task
-      @task = Task.find(params.expect(:id))
-    end
+    private
 
-    # Only allow a list of trusted parameters through.
-    def task_params
-      params.expect(task: [ :title, :description, :completed ])
-    end
+  def set_task
+    @task = Task.find(params.expect(:id))
+  end
+
+  def task_params
+    params.expect(task: [ :title, :description, :completed, :priority ])
+  end
 end

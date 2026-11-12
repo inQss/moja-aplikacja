@@ -60,26 +60,51 @@
           <p class="subtitle">Keep track of what needs to get done.</p>
         </div>
 
-        <%= form_with url: tasks_path, method: :get, class: "task-search-form" do |form| %>
-          <%= form.search_field :q,
-              value: params[:q],
-              placeholder: "Search tasks...",
-              class: "task-search-input",
-              autocomplete: "off" %>
-          <% if @filter != "all" %>
-            <%= hidden_field_tag :filter, @filter %>
-          <% end %>
-          <%= form.submit "Search", class: "task-search-button" %>
-        <% end %>
 
-        <nav class="task-filters" aria-label="Filter tasks">
-          <%= link_to "All", tasks_path,
-              class: "filter-link #{'active' if @filter == 'all'}" %>
-          <%= link_to "In Progress", tasks_path(filter: "in_progress", q: params[:q]),
-              class: "filter-link #{'active' if @filter == 'in_progress'}" %>
-          <%= link_to "Completed", tasks_path(filter: "completed", q: params[:q]),
-              class: "filter-link #{'active' if @filter == 'completed'}" %>
-        </nav>
+<%= form_with url: tasks_path, method: :get, class: "task-search-form" do |form| %>
+  <%= form.search_field :q,
+      value: params[:q],
+      placeholder: "Search tasks...",
+      class: "task-search-input",
+      autocomplete: "off" %>
+
+  <%= hidden_field_tag :sort, @sort %>
+
+  <% if @filter != "all" %>
+    <%= hidden_field_tag :filter, @filter %>
+  <% end %>
+
+  <%= form.submit "Search", class: "task-search-button" %>
+<% end %>
+
+<%= form_with url: tasks_path, method: :get, class: "task-sort-form" do |form| %>
+  <%= form.hidden_field :q, value: params[:q] %>
+  <%= form.hidden_field :filter, value: @filter %>
+
+  <%= form.label :sort, "Sort by:" %>
+
+  <%= form.select :sort,
+      [["Newest first", "newest"],
+       ["Oldest first", "oldest"],
+       ["Priority: High to Low", "priority"],
+       ["Alphabetically", "title"]],
+      { selected: @sort },
+      { onchange: "this.form.requestSubmit()", class: "task-sort-select" } %>
+<% end %>
+
+
+
+<nav class="task-filters" aria-label="Filter tasks">
+  <%= link_to "All", tasks_path(sort: @sort, q: params[:q]),
+      class: "filter-link #{'active' if @filter == 'all'}" %>
+
+  <%= link_to "In Progress", tasks_path(filter: "in_progress", q: params[:q], sort: @sort),
+      class: "filter-link #{'active' if @filter == 'in_progress'}" %>
+
+  <%= link_to "Completed", tasks_path(filter: "completed", q: params[:q], sort: @sort),
+      class: "filter-link #{'active' if @filter == 'completed'}" %>
+</nav>
+
       </div>
 
       <% if @tasks.any? %>
