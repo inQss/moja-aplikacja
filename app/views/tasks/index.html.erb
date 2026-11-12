@@ -1,12 +1,11 @@
-
 <div class="dashboard">
   <aside class="sidebar">
     <div class="logo">Task<span>Flow.</span></div>
 
     <div class="nav-label">Workspace</div>
 
-    <a href="/" class="nav-link active">▦ Dashboard</a>
-    <a href="/tasks" class="nav-link">✓ My Tasks</a>
+    <%= link_to "▦ Dashboard", tasks_path, class: "nav-link active" %>
+    <%= link_to "✓ My Tasks", tasks_path, class: "nav-link" %>
   </aside>
 
   <main class="main-content">
@@ -16,45 +15,97 @@
         <p class="subtitle">Manage your day, one task at a time.</p>
       </div>
 
-      <%= link_to "+ Add Task", new_task_path,
-          class: "button-primary" %>
+      <%= link_to "+ Add Task", new_task_path, class: "button-primary" %>
     </header>
 
     <section class="stats">
       <div class="stat-card">
         <div class="stat-label">Total Tasks</div>
-        <div class="stat-number"><%= @tasks.count %></div>
+        <div class="stat-number"><%= @total_tasks %></div>
       </div>
 
       <div class="stat-card">
         <div class="stat-label">Completed</div>
-        <div class="stat-number">
-          <%= @tasks.count(&:completed?) %>
-        </div>
+        <div class="stat-number"><%= @completed_tasks %></div>
       </div>
 
       <div class="stat-card">
-        <div class="stat-label">Pending</div>
-        <div class="stat-number">
-          <%= @tasks.reject(&:completed?).count %>
-        </div>
+        <div class="stat-label">In Progress</div>
+        <div class="stat-number"><%= @pending_tasks %></div>
       </div>
     </section>
 
+    <section class="progress-panel">
+      <div class="progress-heading">
+        <div>
+          <h2>Overall Progress</h2>
+          <p class="subtitle">Your task completion overview</p>
+        </div>
+        <strong><%= @progress %>%</strong>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" style="width: <%= @progress %>%"></div>
+      </div>
+
+      <p class="progress-caption">
+        <%= @completed_tasks %> of <%= @total_tasks %> tasks completed
+      </p>
+    </section>
+
     <section class="task-panel">
-      <h2>Recent Tasks</h2>
+      <div class="task-panel-heading">
+        <div>
+          <h2>My Tasks</h2>
+          <p class="subtitle">Keep track of what needs to get done.</p>
+        </div>
+
+        <%= form_with url: tasks_path, method: :get, class: "task-search-form" do |form| %>
+          <%= form.search_field :q,
+              value: params[:q],
+              placeholder: "Search tasks...",
+              class: "task-search-input",
+              autocomplete: "off" %>
+          <% if @filter != "all" %>
+            <%= hidden_field_tag :filter, @filter %>
+          <% end %>
+          <%= form.submit "Search", class: "task-search-button" %>
+        <% end %>
+
+        <nav class="task-filters" aria-label="Filter tasks">
+          <%= link_to "All", tasks_path,
+              class: "filter-link #{'active' if @filter == 'all'}" %>
+          <%= link_to "In Progress", tasks_path(filter: "in_progress", q: params[:q]),
+              class: "filter-link #{'active' if @filter == 'in_progress'}" %>
+          <%= link_to "Completed", tasks_path(filter: "completed", q: params[:q]),
+              class: "filter-link #{'active' if @filter == 'completed'}" %>
+        </nav>
+      </div>
 
       <% if @tasks.any? %>
         <% @tasks.each do |task| %>
-          <div class="task-item">
-            <div>
-              <div class="task-title">
+          <article class="task-item">
+            <div class="task-main">
+              <%= form_with model: task, url: task_path(task), method: :patch, class: "task-completion-form" do |form| %>
+                <%= hidden_field_tag :return_to, "tasks" %>
+                <%= form.check_box :completed,
+                    { class: "task-checkbox",
+                      onchange: "this.form.requestSubmit()",
+                      aria: { label: "Change task completion status" } },
+                    "true", "false" %>
+              <% end %>
+
+              <div class="task-title <%= 'completed-title' if task.completed? %>">
                 <%= task.title %>
               </div>
 
-              <div class="task-description">
-                <%= task.description %>
-              </div>
+              <span class="priority-badge priority-<%= task.priority.presence || 'medium' %>">
+                <%= (task.priority.presence || "medium").upcase %>
+              </span>
+
+              <% if task.description.present? %>
+                <div class="task-description"><%= task.description %></div>
+              <% end %>
             </div>
 
             <div class="task-actions">
@@ -62,18 +113,26 @@
                 <%= task.completed? ? "Completed" : "In Progress" %>
               </span>
 
-              <%= link_to "Edit", edit_task_path(task) %>
+              <%= link_to "Edit", edit_task_path(task), class: "task-action-link" %>
 
               <%= button_to "Delete", task_path(task),
                   method: :delete,
-                  form: { style: "display:inline" } %>
+                  form: { class: "delete-form" },
+                  class: "task-delete-button",
+                  data: { turbo_confirm: "Are you sure you want to delete this task?" } %>
             </div>
-          </div>
+          </article>
         <% end %>
       <% else %>
         <div class="empty-state">
-          <h3>No tasks yet</h3>
-          <p>Start by creating your first task!</p>
+          <h3>
+            <%= @filter == "completed" ? "No completed tasks" :
+                (@filter == "in_progress" ? "No tasks in progress" : "No tasks yet") %>
+          </h3>
+          <p>
+            <%= @filter == "all" ? "Start by creating your first task!" : "Try another filter or add a new task." %>
+          </p>
+          <%= link_to "+ Add Task", new_task_path, class: "button-primary" %>
         </div>
       <% end %>
     </section>
