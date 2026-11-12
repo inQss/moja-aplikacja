@@ -1,0 +1,81 @@
+
+<div class="dashboard">
+  <aside class="sidebar">
+    <div class="logo">Task<span>Flow.</span></div>
+
+    <div class="nav-label">Workspace</div>
+
+    <a href="/" class="nav-link active">▦ Dashboard</a>
+    <a href="/tasks" class="nav-link">✓ My Tasks</a>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <h1>My Tasks</h1>
+        <p class="subtitle">Manage your day, one task at a time.</p>
+      </div>
+
+      <%= link_to "+ Add Task", new_task_path,
+          class: "button-primary" %>
+    </header>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Tasks</div>
+        <div class="stat-number"><%= @tasks.count %></div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Completed</div>
+        <div class="stat-number">
+          <%= @tasks.count(&:completed?) %>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Pending</div>
+        <div class="stat-number">
+          <%= @tasks.reject(&:completed?).count %>
+        </div>
+      </div>
+    </section>
+
+    <section class="task-panel">
+      <h2>Recent Tasks</h2>
+
+      <% if @tasks.any? %>
+        <% @tasks.each do |task| %>
+          <div class="task-item">
+            <div>
+              <div class="task-title">
+                <%= task.title %>
+              </div>
+
+              <div class="task-description">
+                <%= task.description %>
+              </div>
+            </div>
+
+            <div class="task-actions">
+              <span class="status <%= task.completed? ? 'done' : 'pending' %>">
+                <%= task.completed? ? "Completed" : "In Progress" %>
+              </span>
+
+              <%= link_to "Edit", edit_task_path(task) %>
+
+              <%= button_to "Delete", task_path(task),
+                  method: :delete,
+                  form: { style: "display:inline" } %>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="empty-state">
+          <h3>No tasks yet</h3>
+          <p>Start by creating your first task!</p>
+        </div>
+      <% end %>
+    </section>
+  </main>
+</div>
