@@ -1,11 +1,13 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
 one:
-  title: MyString
-  description: MyText
+  user: one
+  title: User One Task
+  description: Task belonging to user one
   completed: false
+  priority: high
 
 two:
-  title: MyString
-  description: MyText
+  user: two
+  title: User Two Task
+  description: Task belonging to user two
   completed: false
+  priority: medium
