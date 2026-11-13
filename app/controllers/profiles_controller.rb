@@ -18,7 +18,13 @@ class ProfilesController < ApplicationController
       attributes.delete(:password_confirmation)
     end
 
+    password_changed = attributes[:password].present?
+
     if @user.update(attributes)
+      if password_changed
+        @user.sessions.where.not(id: Current.session.id).destroy_all
+      end
+
       redirect_to profile_path, notice: "Your profile has been updated."
     else
       render :show, status: :unprocessable_entity
