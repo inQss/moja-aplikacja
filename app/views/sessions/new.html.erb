@@ -1,0 +1,32 @@
+<% content_for :title, "Sign in" %>
+
+<div class="form-page">
+  <header class="form-page-header">
+    <div>
+      <span class="form-eyebrow">TASKFLOW / WELCOME BACK</span>
+      <h1>Welcome back</h1>
+      <p>Sign in to continue managing your tasks.</p>
+    </div>
+  </header>
+
+  <%= form_with url: session_path, class: "task-form" do |form| %>
+    <div class="form-field">
+      <%= form.label :email_address, "Email address" %>
+      <%= form.email_field :email_address, class: "form-control", placeholder: "you@example.com", value: params[:email_address], autocomplete: "username", required: true, autofocus: true %>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :password, "Password" %>
+      <%= form.password_field :password, class: "form-control", placeholder: "Enter your password", autocomplete: "current-password", required: true, maxlength: 72 %>
+    </div>
+
+    <div class="form-actions">
+      <%= form.submit "Sign in", class: "form-submit-button" %>
+      <%= link_to "Create an account", sign_up_path, class: "form-cancel-button" %>
+    </div>
+
+    <p class="form-hint">
+      <%= link_to "Forgot your password?", new_password_path, class: "form-back-link" %>
+    </p>
+  <% end %>
+</div>

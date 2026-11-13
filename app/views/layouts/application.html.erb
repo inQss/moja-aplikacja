@@ -24,6 +24,21 @@
   </head>
 
   <body>
+
+    <% flash.each do |type, message| %>
+      <% next unless %w[notice alert].include?(type.to_s) %>
+      <div class="flash-message flash-<%= type %>"
+           role="<%= type.to_s == "alert" ? "alert" : "status" %>"
+           data-controller="flash"
+           data-flash-delay-value="5000">
+        <span class="flash-message-text"><%= message %></span>
+        <button type="button"
+                class="flash-close"
+                aria-label="Close notification"
+                data-action="click->flash#dismiss">×</button>
+      </div>
+    <% end %>
+
     <%= yield %>
   </body>
 </html>

@@ -35,3 +35,20 @@
 
 /vendor/*
 !/vendor/.keep
+
+# Local Ruby/Bundler artifacts
+/cache/
+/gems/
+/extensions/
+/specifications/
+/plugins/
+
+# Local backups and temporary editor files
+/backups/
+*.backup*
+*.before_*
+*-backup*
+/app/controllers/tasks_controller.rbtab
+
+# Generated binstubs; already tracked project scripts remain tracked
+/bin/*

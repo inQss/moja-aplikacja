@@ -1,15 +1,50 @@
-<div class="dashboard">
-  <aside class="sidebar">
-    <div class="logo">Task<span>Flow.</span></div>
+<div class="dashboard" data-controller="mobile-menu">
+  <aside class="sidebar" data-mobile-menu-target="sidebar">
+  <div class="logo">Task<span>Flow.</span></div>
 
-    <div class="nav-label">Workspace</div>
+  <div class="nav-label">Workspace</div>
 
-    <%= link_to "▦ Dashboard", tasks_path, class: "nav-link active" %>
-    <%= link_to "✓ My Tasks", tasks_path, class: "nav-link" %>
-  </aside>
+  <nav class="sidebar-nav" aria-label="Main navigation" data-action="click->mobile-menu#close">
+    <%= link_to tasks_path, class: "nav-link active" do %>
+      <span class="nav-icon" aria-hidden="true">⌂</span>
+      <span>Dashboard</span>
+      <span class="nav-indicator" aria-hidden="true"></span>
+    <% end %>
+
+    <%= link_to tasks_path, class: "nav-link" do %>
+      <span class="nav-icon" aria-hidden="true">✓</span>
+      <span>My Tasks</span>
+    <% end %>
+  </nav>
+
+  <div class="sidebar-logout">
+    <%= button_to "Sign out", session_path, method: :delete, class: "sidebar-logout-button" %>
+  </div>
+
+  <div class="sidebar-footer">
+    <span class="sidebar-footer-dot"></span>
+    <span>Your workspace is ready</span>
+  </div>
+</aside>
+
+  <button type="button"
+          class="mobile-menu-backdrop"
+          aria-label="Close navigation menu"
+          data-mobile-menu-target="backdrop"
+          data-action="click->mobile-menu#close"></button>
 
   <main class="main-content">
     <header class="topbar">
+      <button type="button"
+              class="mobile-menu-toggle"
+              aria-label="Open navigation menu"
+              aria-expanded="false"
+              data-mobile-menu-target="toggle"
+              data-action="click->mobile-menu#toggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
       <div>
         <h1>My Tasks</h1>
         <p class="subtitle">Manage your day, one task at a time.</p>
@@ -32,6 +67,50 @@
       <div class="stat-card">
         <div class="stat-label">In Progress</div>
         <div class="stat-number"><%= @pending_tasks %></div>
+      </div>
+
+      <div class="stat-card stat-overdue">
+        <div class="stat-label">Overdue Tasks</div>
+        <div class="stat-number"><%= @overdue_tasks %></div>
+      </div>
+      <div class="stat-card stat-today">
+        <div class="stat-label">Due Today</div>
+        <div class="stat-number"><%= @due_today_tasks %></div>
+      </div>
+      <div class="stat-card stat-upcoming">
+        <div class="stat-label">Upcoming Tasks</div>
+        <div class="stat-number"><%= @upcoming_tasks %></div>
+      </div>
+</section>
+
+
+    <section class="stats-chart-panel">
+      <div class="stats-chart-heading">
+        <h2>Task Breakdown</h2>
+        <p class="subtitle">Overview of your task status</p>
+      </div>
+
+      <div class="stats-chart-content">
+        <div class="stats-chart-donut"
+             style="background: conic-gradient(
+               #16a34a 0% <%= @completed_percent %>%,
+               #dc2626 <%= @completed_percent %>% <%= @completed_percent + @overdue_percent %>%,
+               #2563eb <%= @completed_percent + @overdue_percent %>% 100%
+             );">
+          <div class="stats-chart-center">
+            <strong><%= @total_tasks %></strong>
+            <span>Total tasks</span>
+          </div>
+        </div>
+
+        <div class="stats-chart-legend">
+          <div><span class="chart-dot chart-completed"></span>
+            Completed: <strong><%= @completed_tasks %></strong></div>
+          <div><span class="chart-dot chart-overdue"></span>
+            Overdue: <strong><%= @overdue_tasks %></strong></div>
+          <div><span class="chart-dot chart-active"></span>
+            Active: <strong><%= @active_on_time_tasks %></strong></div>
+        </div>
       </div>
     </section>
 
@@ -131,6 +210,20 @@
               <% if task.description.present? %>
                 <div class="task-description"><%= task.description %></div>
               <% end %>
+              <% if task.due_date.present? %>
+                <div class="task-due-date">
+                  <strong>Due date:</strong>
+                  <%= task.due_date.strftime("%d.%m.%Y") %>
+                  <% if task.completed? %>
+                    <span class="due-completed">Completed</span>
+                  <% elsif task.due_date < Date.current %>
+                    <span class="due-overdue">Overdue</span>
+                  <% elsif task.due_date == Date.current %>
+                    <span class="due-today">Due today</span>
+                  <% end %>
+                </div>
+              <% end %>
+
             </div>
 
             <div class="task-actions">

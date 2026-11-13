@@ -4,11 +4,26 @@ class TasksController < ApplicationController
   # GET /tasks or /tasks.json
 
 def index
-  @all_tasks = Task.order(created_at: :desc)
+  @all_tasks = Current.user.tasks.order(created_at: :desc)
 
   @total_tasks = @all_tasks.count
   @completed_tasks = @all_tasks.where(completed: true).count
   @pending_tasks = @all_tasks.where(completed: [false, nil]).count
+
+  @overdue_tasks = @all_tasks.where(completed: [false, nil])
+                             .where("due_date < ?", Date.current).count
+
+  @due_today_tasks = @all_tasks.where(completed: [false, nil])
+                               .where(due_date: Date.current).count
+
+  @upcoming_tasks = @all_tasks.where(completed: [false, nil])
+                              .where("due_date > ?", Date.current).count
+
+
+  @active_on_time_tasks = @pending_tasks - @overdue_tasks
+  @completed_percent = @total_tasks.positive? ? (@completed_tasks * 100 / @total_tasks) : 0
+  @overdue_percent = @total_tasks.positive? ? (@overdue_tasks * 100 / @total_tasks) : 0
+  @active_percent = 100 - @completed_percent - @overdue_percent
 
   @progress = if @total_tasks.positive?
     (@completed_tasks.to_f / @total_tasks * 100).round
@@ -55,7 +70,7 @@ end
 
   # GET /tasks/new
   def new
-    @task = Task.new
+    @task = Current.user.tasks.new
   end
 
   # GET /tasks/1/edit
@@ -64,7 +79,7 @@ end
 
   # POST /tasks or /tasks.json
   def create
-    @task = Task.new(task_params)
+    @task = Current.user.tasks.new(task_params)
 
     respond_to do |format|
       if @task.save
@@ -103,10 +118,12 @@ end
     private
 
   def set_task
-    @task = Task.find(params.expect(:id))
+    @task = Current.user.tasks.find(params.expect(:id))
   end
 
   def task_params
-    params.expect(task: [ :title, :description, :completed, :priority ])
-  end
+  params.expect(task: [ :title, :description, :completed, :priority, :due_date ])
+end
+
+
 end

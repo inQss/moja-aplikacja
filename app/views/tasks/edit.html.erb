@@ -1,12 +1,14 @@
 <% content_for :title, "Editing task" %>
 
-<h1>Editing task</h1>
+<div class="form-page">
+  <header class="form-page-header">
+    <div>
+      <span class="form-eyebrow">WORKSPACE / TASKS</span>
+      <h1>Edit task</h1>
+      <p>Update the details and keep your work on track.</p>
+    </div>
+    <%= link_to "← Back to dashboard", tasks_path, class: "form-back-link" %>
+  </header>
 
-<%= render "form", task: @task %>
-
-<br>
-
-<div>
-  <%= link_to "Show this task", @task %> |
-  <%= link_to "Back to tasks", tasks_path %>
+  <%= render "form", task: @task %>
 </div>
