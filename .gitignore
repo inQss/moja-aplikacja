@@ -52,3 +52,6 @@
 
 # Generated binstubs; already tracked project scripts remain tracked
 /bin/*
+
+# macOS Finder metadata
+.DS_Store
