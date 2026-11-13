@@ -1,0 +1,53 @@
+<% content_for :title, "My Profile" %>
+
+<div class="form-page">
+  <header class="form-page-header">
+    <div>
+      <span class="form-eyebrow">TASKFLOW / ACCOUNT</span>
+      <h1>My Profile</h1>
+      <p>Manage your email address and password.</p>
+    </div>
+
+    <%= link_to "← Back to dashboard", root_path, class: "form-back-link" %>
+  </header>
+
+  <%= form_with model: @user, url: profile_path, method: :patch, class: "task-form" do |form| %>
+    <% if @user.errors.any? %>
+      <div class="form-errors">
+        <h2>Please check the following:</h2>
+        <ul>
+          <% @user.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="form-field">
+      <%= form.label :email_address, "Email address" %>
+      <%= form.email_field :email_address, class: "form-control", autocomplete: "email", required: true %>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :current_password, "Current password" %>
+      <%= form.password_field :current_password, class: "form-control", autocomplete: "current-password", required: true %>
+      <p class="form-hint">Required to confirm any profile changes.</p>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :password, "New password (optional)" %>
+      <%= form.password_field :password, class: "form-control", autocomplete: "new-password", maxlength: 72 %>
+      <p class="form-hint">Leave blank if you do not want to change your password.</p>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :password_confirmation, "Confirm new password" %>
+      <%= form.password_field :password_confirmation, class: "form-control", autocomplete: "new-password", maxlength: 72 %>
+    </div>
+
+    <div class="form-actions">
+      <%= form.submit "Save changes", class: "form-submit-button" %>
+      <%= link_to "Cancel", root_path, class: "form-cancel-button" %>
+    </div>
+  <% end %>
+</div>
