@@ -52,13 +52,13 @@ def index
 
   @tasks = case @sort
   when "oldest"
-    @tasks.order(created_at: :asc)
+    @tasks.reorder(created_at: :asc)
   when "priority"
-    @tasks.order(Arel.sql("CASE priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END ASC"), created_at: :desc)
+    @tasks.reorder(Arel.sql("CASE priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END ASC"), created_at: :desc)
   when "title"
-    @tasks.order(title: :asc)
+    @tasks.reorder(title: :asc)
   else
-    @tasks.order(created_at: :desc)
+    @tasks.reorder(created_at: :desc)
   end
 end
 
